@@ -1,0 +1,256 @@
+cat > templates/index.html <<'HTML'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ToDoXplosion — Space Mission Control 🚀</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* --- Dynamic Space Background --- */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 20%, #00111f, #000814 60%), 
+                  radial-gradient(circle at 80% 80%, #001c33, #000);
+      animation: drift 25s infinite alternate ease-in-out;
+      z-index: -3;
+    }
+
+    @keyframes drift {
+      0% { background-position: 0 0, 100% 100%; }
+      100% { background-position: 100% 0, 0 100%; }
+    }
+
+    /* --- Floating Stars --- */
+    .stars {
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s infinite ease-in-out alternate;
+      z-index: -2;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* --- Header --- */
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      font-size: 2.5em;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00f6ff, #ff00e0, #00f6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #00f6ff; }
+      to { text-shadow: 0 0 20px #ff00e0; }
+    }
+
+    /* --- Form --- */
+    form {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255,255,255,0.08);
+      padding: 20px 30px;
+      margin: 30px auto;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 25px rgba(0,255,255,0.15);
+      width: 80%;
+      max-width: 700px;
+    }
+
+    input[type=text], input[type=date], input[type=time] {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(0,255,255,0.4);
+      border-radius: 10px;
+      padding: 10px;
+      color: white;
+      font-size: 15px;
+      width: 180px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #ff00e0;
+      box-shadow: 0 0 8px #ff00e0;
+    }
+
+    button {
+      background: linear-gradient(90deg, #00f6ff, #ff00e0);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 10px 25px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0,255,255,0.5);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255,0,255,0.6);
+    }
+
+    /* --- Task List --- */
+    ul {
+      list-style: none;
+      padding: 0;
+      width: 90%;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    li {
+      background: rgba(255,255,255,0.1);
+      border-left: 5px solid #00f6ff;
+      margin-bottom: 12px;
+      padding: 15px 20px;
+      border-radius: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.4s ease;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      animation: slideUp 0.6s ease both;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    li.overdue {
+      border-left-color: #ff4b4b;
+      background: rgba(255,0,0,0.15);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(255,0,0,0.4); }
+      50% { box-shadow: 0 0 25px rgba(255,0,0,0.8); }
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-info small {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .delete {
+      background: linear-gradient(90deg, #ff1744, #d500f9);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .delete:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(255,0,255,0.5);
+    }
+
+    .back-home {
+      text-decoration: none;
+      color: #fff;
+      position: fixed;
+      bottom: 25px;
+      left: 25px;
+      background: rgba(255,255,255,0.1);
+      padding: 10px 18px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+
+    .back-home:hover {
+      background: rgba(0,255,255,0.2);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stars-container"></div>
+
+  <h1>🚀 Mission Task Console</h1>
+
+  <form action="{{ url_for('add_task') }}" method="POST">
+    <input type="text" name="task" placeholder="Enter mission task..." required>
+    <input type="date" name="date" required>
+    <input type="time" name="time" required>
+    <button type="submit">Add Task</button>
+  </form>
+
+  <ul>
+    {% if tasks %}
+      {% for id_, task, date_str, time_str, overdue in tasks %}
+      <li class="{{ 'overdue' if overdue }}">
+        <div class="task-info">
+          <strong>{{ task }}</strong>
+          <small>{{ date_str }} — {{ time_str }}</small>
+        </div>
+        <a href="{{ url_for('delete_task', task_id=id_) }}"><button class="delete">Delete</button></a>
+      </li>
+      {% endfor %}
+    {% else %}
+      <li>No mission tasks yet. Add one to begin your launch sequence 🛰️</li>
+    {% endif %}
+  </ul>
+
+  <a href="/" class="back-home">← Back to Home</a>
+
+  <script>
+    // Create random stars (moving background effect)
+    const starContainer = document.getElementById('stars-container');
+    const numStars = 100;
+
+    for (let i = 0; i < numStars; i++) {
+      const star = document.createElement('div');
+      star.classList.add('stars');
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = (Math.random() * 5) + 's';
+      starContainer.appendChild(star);
+    }
+  </script>
+</body>
+</html>
+HTML

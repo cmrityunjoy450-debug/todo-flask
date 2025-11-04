@@ -1,0 +1,38 @@
+cat > templates/home.html <<'HTML'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ToDoXplosion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* minimal inline styles so you can see the page clearly */
+    body { margin:0; font-family: Arial, sans-serif; background:#040714; color:#fff; display:flex; align-items:center; justify-content:center; height:100vh; }
+    .content { text-align:center; }
+    .start-btn { padding:14px 30px; font-size:20px; border-radius:12px; border:none; cursor:pointer;
+                 background:linear-gradient(90deg,#ff6ec4,#7873f5); color:#fff; text-decoration:none; display:inline-block; }
+  </style>
+</head>
+<body class="landing-page">
+  <div class="content">
+    <h1 style="font-size:48px;margin-bottom:20px">ToDoXplosion</h1>
+
+    <!-- Use an anchor (no JS needed) so navigation is guaranteed to work -->
+    <a class="start-btn" href="{{ url_for('start') }}">Start</a>
+
+    <p style="margin-top:18px;color:#ccc;font-size:14px">If clicking Start does not navigate, check the server output / curl test below.</p>
+  </div>
+
+  <script>
+    // extra safety: log when page loads and when the anchor is clicked
+    console.log("home.html loaded");
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.classList && e.target.classList.contains('start-btn')){
+        console.log("Start anchor clicked, href=", e.target.href);
+      }
+    }, false);
+  </script>
+</body>
+</html>
+HTML
